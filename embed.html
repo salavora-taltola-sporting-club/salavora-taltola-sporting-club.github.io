@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TSC লাইভ স্কোর উইজেট — কোড তৈরি করুন</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Bengali','Hind Siliguri',Roboto,Arial,sans-serif;background:#E9F1ED;color:#111827;padding:14px}
+.c{max-width:760px;margin:0 auto}h1{font-size:20px;margin:6px 0 4px;color:#065F46}p.s{margin:0 0 14px;color:#4B5563;font-size:14px;line-height:1.6}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 4px 16px rgba(6,78,59,.1)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:13px;font-weight:800;margin:6px 0 4px;color:#065F46}
+select{width:100%;padding:10px;border:1.5px solid #D1D5DB;border-radius:10px;font:inherit;font-size:15px;background:#fff}
+textarea{width:100%;min-height:120px;border:1.5px solid #D1D5DB;border-radius:10px;padding:10px;font:12.5px/1.5 monospace;background:#F9FAFB;direction:ltr}
+button{width:100%;margin-top:10px;border:0;border-radius:12px;padding:13px;background:#0B7A58;color:#fff;font:800 16px inherit;font-family:inherit;cursor:pointer}
+iframe{width:100%;border:0;border-radius:12px;background:transparent}
+.n{font-size:13px;color:#4B5563;line-height:1.7;margin:8px 0 0}
+</style>
+</head>
+<body><div class="c">
+<h1>📡 লাইভ স্কোর উইজেট</h1>
+<p class="s">নিচে পছন্দ বেছে নিন, তারপর কোডটা কপি করে অন্য ওয়েবসাইট বা ব্লগে বসান। স্কোর নিজে নিজে আপডেট হবে।</p>
+<div class="card">
+  <div class="row"><div><label>আকার</label><select id="size"><option value="full">পূর্ণ (ব্যাটার, বোলার, শেষ ৬ বল)</option><option value="compact">ছোট (শুধু স্কোর)</option></select></div>
+  <div><label>থিম</label><select id="theme"><option value="light">লাইট</option><option value="dark">ডার্ক</option><option value="auto">ভিজিটরের ফোন অনুযায়ী</option></select></div></div>
+  <div class="row"><div><label>ভাষা</label><select id="lang"><option value="bn">বাংলা</option><option value="en">English</option></select></div>
+  <div><label>আপডেটের ব্যবধান</label><select id="refresh"><option value="10">১০ সেকেন্ড</option><option value="15">১৫ সেকেন্ড</option><option value="30">৩০ সেকেন্ড</option></select></div></div>
+</div>
+<div class="card"><label>আপনার কোড</label><textarea id="code" readonly></textarea><button id="copy" type="button">📋 কোড কপি করুন</button>
+<p class="n">কপি করে যেখানে বসাবেন, সেখানে “HTML” বা “কাস্টম কোড” ব্লক বেছে নিতে হবে। ফেসবুক পোস্টে এই কোড কাজ করে না।</p></div>
+<div class="card"><label>প্রিভিউ</label><iframe id="pv" title="preview"></iframe></div>
+</div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const base=new URL('widget.html',location.href).href;
+  function build(){
+    const p=new URLSearchParams({size:$('size').value,theme:$('theme').value,lang:$('lang').value,refresh:$('refresh').value});
+    const src=base+'?'+p.toString(), h=$('size').value==='compact'?210:420;
+    $('code').value='<iframe src="'+src+'"\n  width="100%" height="'+h+'" style="border:0;max-width:520px"\n  loading="lazy" title="TSC Live Score"></iframe>';
+    $('pv').style.height=h+'px'; if($('pv').getAttribute('src')!==src) $('pv').setAttribute('src',src);
+  }
+  ['size','theme','lang','refresh'].forEach(i=>$(i).addEventListener('change',build));
+  $('copy').addEventListener('click',async()=>{ const t=$('code').value; try{ await navigator.clipboard.writeText(t); }catch(e){ $('code').select(); document.execCommand('copy'); } $('copy').textContent='✓ কপি হয়েছে'; setTimeout(()=>{ $('copy').textContent='📋 কোড কপি করুন'; },1800); });
+  build();
+})();
+</script>
+</body>
+</html>

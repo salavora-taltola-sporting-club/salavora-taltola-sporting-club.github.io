@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TSC Live Score Widget</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:'Noto Sans Bengali','Hind Siliguri',Roboto,Arial,sans-serif;background:transparent;-webkit-text-size-adjust:100%}
+:root{--bg:#fff;--tx:#111827;--dim:#6B7280;--ln:#E5E7EB;--acc:#0D9488;--lk:#2563EB;--chip:#EEF3F0;--chipx:#065F46;--st:#DC2626;--ok:#047857}
+.dark{--bg:#0F1F36;--tx:#F1F5F9;--dim:#9FB3CC;--ln:#1E3350;--acc:#2DD4BF;--lk:#7DB5FF;--chip:#1E3350;--chipx:#E5EDF7;--st:#FB7185;--ok:#34D399}
+.w{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:14px;overflow:hidden}
+.hd{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#0B7A58,#065F46);color:#fff;padding:9px 12px}
+.hd b{flex:1;font-size:13.5px;line-height:1.3;min-width:0}
+.pill{flex-shrink:0;background:#DC2626;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:3px 9px}.pill.done{background:#475569}.pill.pause{background:#D97706}
+.bd{padding:11px 13px 12px}
+.st{color:var(--st);font-weight:700;font-size:13.5px;line-height:1.45}.st.ok{color:var(--ok)}
+.tn{margin-top:8px;font-weight:900;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc{font-size:38px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.sc small{font-size:15px;font-weight:600;color:var(--dim);margin-left:6px}
+.first{font-size:12.5px;color:var(--dim);margin-top:2px;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin:9px 0 2px;font-size:12px;color:var(--dim);font-weight:600}.meta b{color:var(--tx);margin-left:4px}
+.bar{display:flex;align-items:center;gap:8px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);margin:9px -13px;padding:8px 13px;font-size:12px;color:var(--dim);font-weight:600}.bar b{color:var(--tx)}
+.track{flex:1;height:6px;border-radius:6px;background:var(--ln);overflow:hidden;min-width:30px}.track i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.pr{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+th{font-size:11.5px;color:var(--dim);font-weight:600;text-align:right;padding:6px 3px}td{text-align:right;padding:6px 3px;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;padding-left:0}td:first-child{color:var(--lk);font-weight:800}td.r{font-weight:900;color:var(--tx)}
+.balls{display:flex;align-items:center;gap:5px;margin-top:9px;flex-wrap:wrap}.balls span{font-size:11.5px;color:var(--dim);font-weight:700;margin-right:3px}
+.balls i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--chip);color:var(--chipx);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11.5px}
+.balls i.r4{background:#1D4ED8;color:#fff}.balls i.r6{background:#7C3AED;color:#fff}.balls i.w{background:#DC2626;color:#fff}.balls i.x{background:#FEF3C7;color:#92400E}
+.ft{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--dim);margin-top:10px}.ft a{color:var(--lk);font-weight:800;text-decoration:none}
+.empty{padding:22px 14px;text-align:center;color:var(--dim);font-size:14px;line-height:1.6}.empty b{display:block;color:var(--tx);font-size:15px;margin-bottom:4px}
+.err{color:var(--st)}
+</style>
+</head>
+<body>
+<div class="w" id="w"><div class="empty">…</div></div>
+<script>
+/* TSC embeddable live score widget — read-only. Options (URL parameters):
+   theme=light|dark|auto   lang=bn|en   size=full|compact   refresh=5..60 (seconds) */
+(function(){
+  const URL_C='https://tsc-cricket--live-default-rtdb.asia-southeast1.firebasedatabase.app/live/current.json';
+  const SITE='https://salavora-taltola-sporting-club.github.io/';
+  const q=new URLSearchParams(location.search);
+  const LANG=q.get('lang')==='en'?'en':'bn', SIZE=q.get('size')==='compact'?'compact':'full';
+  const REF=Math.min(60,Math.max(5,parseInt(q.get('refresh'),10)||10));
+  const TH=q.get('theme')||'light';
+  const dark=TH==='dark'||(TH==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  if(dark) document.documentElement.classList.add('dark');
+  document.documentElement.lang=LANG;
+  const T=(bn,en)=>LANG==='en'?en:bn;
+  const num=n=>LANG==='en'?String(n):String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+  const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ovs=(b,p)=>Math.floor(b/p)+(b%p?'.'+(b%p):'');
+  const W=document.getElementById('w');
+  let D=null,lastRev=null,failed=false;
+  const nm=id=>{ const p=((D&&D.players)||[]).find(x=>x.id===id); return p?p.name:'—'; };
+  const tname=(m,s)=>{ const t=s==='A'?m.teamA:m.teamB; return (t&&t.name)||''; };
+  function maxW(m,I){ const n=(m['squad'+I.battingTeam]||[]).length; return n>=2?n-1:10; }
+  function winP(m,I,bpo){ const f=m.innings[0]||{}, target=(f.runs||0)+1, total=(m.overs||20)*bpo, left=total-(I.balls||0), need=target-(I.runs||0), mw=maxW(m,I);
+    if(need<=0) return 100; if(left<=0||(I.wickets||0)>=mw) return 0;
+    const wk=mw-(I.wickets||0), crr=(I.balls||0)>=bpo?6*I.runs/I.balls:6*(f.runs||0)/Math.max(f.balls||total,1), res=(1-Math.exp(-.5*wk))/(1-Math.exp(-.5*mw));
+    const exp=(left/6)*crr*(.4+.6*res), z=(exp-need)/Math.max(6,.3*need+4); return Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-1.6*z))))); }
+  function part(I){ let r=0,b=0; (I.timeline||[]).forEach(ev=>{ r+=(ev.runs||0)+(ev.extraRuns||0)+((ev.extraType==='wide'||ev.extraType==='noball')?1:0)-((ev.extraType==='bye'||ev.extraType==='legbye')?(ev.runs||0):0); if(ev.isLegal!==false) b++; if(ev.wicket){ r=0; b=0; } }); return [r,b]; }
+  function chip(ev){ if(ev.wicket) return ['w','W']; if(ev.extraType==='wide') return ['x','wd']; if(ev.extraType==='noball') return ['x','nb']; if(ev.extraType==='bye') return ['x','b']; if(ev.extraType==='legbye') return ['x','lb']; const r=ev.runs||0; return [r===4?'r4':r===6?'r6':'',num(r)]; }
+  function visible(m){ if(!m||!Array.isArray(m.innings)||!m.innings.some(i=>(i.timeline||[]).length||(i.balls||0)>0)) return false; if(m.status==='live') return true; if(m.status==='completed'||m.status==='abandoned'){ const d=m.date?new Date(m.date+'T00:00:00'):null; return !d||(Date.now()-d.getTime())<3*864e5; } return false; }
+  function foot(){ return `<div class="ft"><span>${failed?`<span class="err">${T('সংযোগ সমস্যা, আবার চেষ্টা করছি…','Connection issue, retrying…')}</span>`:T('নিজে নিজে আপডেট হয়','Auto-updating')}</span><a href="${SITE}" target="_blank" rel="noopener">TSC ${T('ওয়েবসাইটে দেখুন','full coverage')} ›</a></div>`; }
+  function render(){
+    const m=D&&D.match;
+    if(!visible(m)){ W.innerHTML=`<div class="empty"><b>${T('এখন কোনো লাইভ ম্যাচ নেই','No live match right now')}</b>${T('ছালাভরা তালতলা স্পোর্টিং ক্লাবের পরবর্তী ম্যাচে আবার দেখুন।','Check back during the next Salavora Taltola Sporting Club match.')}${foot()}</div>`; sendH(); return; }
+    const bpo=m.ballsPerOver||6, done=m.status==='completed'||m.status==='abandoned';
+    let ci=m.currentInnings||0; if(!m.innings[ci]) ci=m.innings.length-1; const I=m.innings[ci]||{}, f=m.innings[0]||{};
+    const chase=ci>=1&&!!m.innings[0]&&!done, tot=(m.overs||20)*bpo, left=Math.max(0,tot-(I.balls||0)), target=(f.runs||0)+1, need=target-(I.runs||0);
+    const crr=I.balls?(6*I.runs/I.balls).toFixed(2):'0.00', batT=tname(m,I.battingTeam);
+    const paused=D.state==='paused';
+    let st='',ok=false;
+    if(done&&m.result&&m.result.text){ st='🏆 '+esc(m.result.text); ok=true; }
+    else if(done){ st=T('ম্যাচ শেষ','Match finished'); ok=true; }
+    else if(paused) st=T('খেলা বিরতিতে আছে','Play is paused');
+    else if(chase) st=need>0?T(`${esc(batT)}-এর জিততে ${num(left)} বলে ${num(need)} রান দরকার`,`${esc(batT)} need ${need} runs from ${left} balls`):T(`${esc(batT)} জিতেছে`,`${esc(batT)} have won`);
+    else st=T(`${esc(batT)} ব্যাট করছে`,`${esc(batT)} batting`);
+    const meta=[`<span>CRR<b>${num(crr)}</b></span>`];
+    if(chase&&!done&&need>0) meta.push(`<span>RRR<b>${left?num((6*need/left).toFixed(2)):'—'}</b></span>`,`<span>${T('টার্গেট','TARGET')}<b>${num(target)}</b></span>`);
+    if(!done) meta.push(`<span>${T('বাকি ওভার','OVS LEFT')}<b>${num(ovs(left,bpo))}</b></span>`);
+    let extra='';
+    if(SIZE==='full'&&!done){
+      const [pr,pb]=part(I); let bar=`<div class="bar"><span>P’SHIP <b>${num(pr)}(${num(pb)})</b></span>`;
+      if(chase&&need>0){ const p=winP(m,I,bpo); bar+=`<span class="pr"><span>${esc(batT.slice(0,10))} <b>${num(p)}%</b></span><span class="track"><i style="width:${p}%"></i></span><b>${num(100-p)}%</b></span>`; } else bar+='<span class="pr"></span>';
+      bar+='</div>';
+      const bats=[I.strikerId,I.nonStrikerId].filter(Boolean).map(id=>{ const x=(I.batters||{})[id]||{}; return `<tr><td>${esc(nm(id))}${id===I.strikerId?' *':''}</td><td class="r">${num(x.runs||0)}</td><td>${num(x.balls||0)}</td><td>${num(x.fours||0)}</td><td>${num(x.sixes||0)}</td></tr>`; }).join('');
+      const bw=(I.bowlers||{})[I.bowlerId];
+      const last=(I.timeline||[]).slice(-6).map(ev=>{ const [c,l]=chip(ev); return `<i class="${c}">${l}</i>`; }).join('');
+      extra=bar+(bats?`<table><tr><th>${T('ব্যাটার','Batter')}</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>${bats}</table>`:'')
+        +(bw?`<table><tr><th>${T('বোলার','Bowler')}</th><th>O</th><th>R</th><th>W</th><th>ECO</th></tr><tr><td>${esc(nm(I.bowlerId))} *</td><td>${num(ovs(bw.balls||0,bpo))}</td><td>${num(bw.runs||0)}</td><td class="r">${num(bw.wickets||0)}</td><td>${bw.balls?num((6*bw.runs/bw.balls).toFixed(2)):'—'}</td></tr></table>`:'')
+        +(last?`<div class="balls"><span>${T('শেষ ৬ বল','Last 6 balls')}</span>${last}</div>`:'');
+    }
+    const firstLn=(chase||(done&&m.innings.length>1))?`<div class="first">${esc(tname(m,f.battingTeam))} ${num(f.runs||0)}/${num(f.wickets||0)} (${num(ovs(f.balls||0,bpo))})</div>`:'';
+    W.innerHTML=`<div class="hd"><span class="pill${done?' done':paused?' pause':''}">${done?T('শেষ','FINAL'):paused?T('বিরতি','PAUSED'):'● LIVE'}</span><b>${esc(tname(m,'A'))} ${T('বনাম','vs')} ${esc(tname(m,'B'))}${m.overs?' · '+num(m.overs)+' '+T('ওভার','ov'):''}</b></div>
+      <div class="bd"><div class="st${ok?' ok':''}">${st}</div><div class="tn">${esc(batT)}</div><div class="sc">${num(I.runs||0)}-${num(I.wickets||0)}<small>(${num(ovs(I.balls||0,bpo))})</small></div>${firstLn}<div class="meta">${meta.join('')}</div>${extra}${foot()}</div>`;
+    sendH();
+  }
+  function sendH(){ try{ parent.postMessage({type:'tsc-widget-height',height:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*'); }catch(e){} }
+  let lastAt=0;
+  async function load(){
+    lastAt=Date.now();
+    try{ const r=await fetch(URL_C+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw new Error(r.status); const d=await r.json(); const was=failed; failed=false;
+      if(!was&&d&&d.rev!=null&&d.rev===lastRev) return; D=d; lastRev=d&&d.rev!=null?d.rev:null; render();
+    }catch(e){ if(!failed){ failed=true; render(); } }
+  }
+  load();
+  setInterval(()=>{ if(document.hidden) return; const every=(D&&D.match&&D.match.status==='live'?REF:60)*1000; if(Date.now()-lastAt>=every) load(); },1000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>

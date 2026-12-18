@@ -653,6 +653,20 @@ footer b{color:#fff}
 .tsc-lv.tsc-dark .tsc-lv-balls i{background:#1E3350;color:#E5EDF7}.tsc-lv.tsc-dark .tsc-lv-acts button,.tsc-lv.tsc-dark .tsc-lv-acts a{background:#132A45;border-color:#1E3350;color:#E5EDF7}
 @media(min-width:700px){.tsc-lv{padding:14px}.tsc-lv-sc{font-size:52px}}
 </style>
+<style id="tsc-ex-css">
+/* other tournaments: scores only (additive) */
+.tsc-ex-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:700px){.tsc-ex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.tsc-ex-m{min-width:0;overflow:hidden}
+.tsc-ex-m{background:#fff;border:1px solid var(--line,#DDE8E2);border-radius:16px;padding:12px 14px;box-shadow:0 4px 16px rgba(6,78,59,.07)}
+.tsc-ex-h{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim,#64748b);font-weight:700;margin-bottom:8px}.tsc-ex-h span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tsc-ex-tp{background:#ECFDF5;color:#065F46;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:900;flex-shrink:0}
+.tsc-ex-lv{background:#DC2626;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:900;flex-shrink:0}
+.tsc-ex-t{display:flex;align-items:center;gap:10px;padding:5px 0}.tsc-ex-t img,.tsc-ex-i{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#E5E7EB;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#374151}
+.tsc-ex-n{flex:1;min-width:0;font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsc-ex-s{text-align:right;font-variant-numeric:tabular-nums;font-weight:900;font-size:15px;line-height:1.25}.tsc-ex-s small{display:block;font-weight:600;font-size:12px;color:#6B7280}
+.tsc-ex-st{margin-top:6px;padding-top:8px;border-top:1px solid #EEF2F0;font-size:13px;font-weight:700;color:#B45309}.tsc-ex-st.ok{color:#047857}
+.tsc-ex-ft{margin-top:12px;font-size:12px;color:var(--dim,#64748b);text-align:center}.tsc-ex-ft a{color:inherit}
+#extscores.tsc-dark{background:#071324}#extscores.tsc-dark .tsc-ex-m{background:#0F1F36;border-color:#1E3350}#extscores.tsc-dark .tsc-ex-n,#extscores.tsc-dark .tsc-ex-s{color:#F1F5F9}#extscores.tsc-dark .tsc-ex-st{border-color:#1E3350}#extscores.tsc-dark .tsc-ex-i{background:#1E3350;color:#E5EDF7}
+</style>
 </head>
 <body>
 <nav><div class="wrap">
@@ -831,6 +845,7 @@ footer b{color:#fff}
   <a href="#awards" data-open-ar="aw" class="bs-it"><b>🏅</b><span data-en="Awards">পুরস্কার</span></a>
   <a href="#scorecards" data-open-ar="sc" class="bs-it"><b>📋</b><span data-en="Scorecards">স্কোরকার্ড</span></a>
   <a href="#match" data-mc-open class="bs-it"><b>📡</b><span data-en="Live Matches">লাইভ ম্যাচ</span></a>
+  <a href="#extscores" class="bs-it" id="tscExLink" hidden><b>🌍</b><span data-en="Other matches">অন্য ম্যাচ</span></a>
   <a href="#matchreq" class="bs-it"><b>🤝</b><span data-en="Request a match">খেলার অনুরোধ</span></a>
   <a href="#tv" data-tv-open class="bs-it"><b>📺</b><span data-en="Big screen">বড় স্ক্রিন</span></a>
   <a href="#gallery" data-open-gallery class="bs-it"><b>📸</b><span data-en="Gallery">গ্যালারি</span></a>
@@ -899,6 +914,11 @@ footer b{color:#fff}
     </div>
     <div class="jbtns"><a class="btn gold js-fb" target="_blank" rel="noopener" data-en="👥 Join the Facebook group">👥 ফেসবুক গ্রুপে যোগ দিন</a><a class="btn green js-fbpage" target="_blank" rel="noopener" data-en="📘 Follow the Facebook page">📘 ফেসবুক পেজ ফলো করুন</a></div>
   </div>
+</div></section>
+
+<section id="extscores" hidden><div class="wrap" style="max-width:860px">
+  <div class="sec-title"><div class="kick" data-en="OTHER MATCHES">অন্যান্য ম্যাচ</div><h2 data-en="Scores from other tournaments">অন্যান্য টুর্নামেন্টের স্কোর</h2></div>
+  <div class="tsc-ex-grid" id="tscExGrid"></div><div class="tsc-ex-ft" id="tscExFt"></div>
 </div></section>
 
 <section class="alt" id="matchreq"><div class="wrap" style="max-width:720px">
@@ -2038,7 +2058,7 @@ async function tspdfSave(blob,fn,preferShare){
 (function(){
   const L=()=>document.documentElement.lang==='en'?'en':'bn', T=(bn,en)=>L()==='en'?en:bn;
   const get=()=>{ try{ return localStorage.getItem('tscTheme')==='dark'?'dark':'light'; }catch(e){ return 'light'; } };
-  const targets=()=>[document.getElementById('mcv'),document.getElementById('arOv'),document.getElementById('tscLive')].filter(Boolean);
+  const targets=()=>[document.getElementById('mcv'),document.getElementById('arOv'),document.getElementById('tscLive'),document.getElementById('extscores')].filter(Boolean);
   function apply(){ const d=get()==='dark'; targets().forEach(el=>el.classList.toggle('tsc-dark',d)); const b=document.getElementById('tscThemeBtn'); if(b){ b.textContent=d?'☀️':'🌙'; b.title=d?T('লাইট থিম','Light theme'):T('ডার্ক থিম','Dark theme'); b.setAttribute('aria-pressed',String(d)); } }
   const top=document.querySelector('.mcv .mc-top'), st=document.getElementById('mcSt');
   if(top&&st){
@@ -2080,8 +2100,9 @@ async function tspdfSave(blob,fn,preferShare){
   function nm(id){ const p=((D&&D.players)||[]).find(x=>x.id===id); return p?p.name:'—'; }
   function tname(m,s){ const t=s==='A'?m.teamA:m.teamB; return (t&&t.name)||''; }
   function winP(m,I,bpo){ const first=m.innings[0]||{}, target=(first.runs||0)+1, total=(m.overs||20)*bpo, left=total-(I.balls||0), need=target-(I.runs||0);
-    if(need<=0) return 100; if(left<=0||(I.wickets||0)>=10) return 0;
-    const wk=10-(I.wickets||0), crr=(I.balls||0)>=bpo?6*I.runs/I.balls:6*(first.runs||0)/Math.max(first.balls||total,1), res=(1-Math.exp(-.5*wk))/(1-Math.exp(-5));
+    const sq=(m['squad'+I.battingTeam]||[]).length, mw=sq>=2?sq-1:10;
+    if(need<=0) return 100; if(left<=0||(I.wickets||0)>=mw) return 0;
+    const wk=mw-(I.wickets||0), crr=(I.balls||0)>=bpo?6*I.runs/I.balls:6*(first.runs||0)/Math.max(first.balls||total,1), res=(1-Math.exp(-.5*wk))/(1-Math.exp(-.5*mw));
     const exp=(left/6)*crr*(.4+.6*res), z=(exp-need)/Math.max(6,.3*need+4), p=1/(1+Math.exp(-1.6*z)); return Math.max(1,Math.min(99,Math.round(100*p))); }
   function part(I){ let r=0,b=0; (I.timeline||[]).forEach(ev=>{ r+=(ev.runs||0)+(ev.extraRuns||0)+((ev.extraType==='wide'||ev.extraType==='noball')?1:0)-((ev.extraType==='bye'||ev.extraType==='legbye')?(ev.runs||0):0); if(ev.isLegal!==false) b++; if(ev.wicket){ r=0; b=0; } }); return [r,b]; }
   function chip(ev){ if(ev.wicket) return ['w','W']; if(ev.extraType==='wide') return ['x','wd']; if(ev.extraType==='noball') return ['x','nb']; if(ev.extraType==='bye') return ['x','b']; if(ev.extraType==='legbye') return ['x','lb']; const r=ev.runs||0; return [r===4?'r4':r===6?'r6':'',num(r)]; }
@@ -2137,6 +2158,44 @@ async function tspdfSave(blob,fn,preferShare){
   D=window.__cmD||null; render();
   /* faster refresh while a match is live and this tab is open */
   setInterval(()=>{ if(document.hidden||!window.__cmLoad) return; const live=D&&D.match&&D.match.status==='live'; if(live) window.__cmLoad(); },5000);
+})();
+</script>
+<script>
+/* Other tournaments, scores only (additive). Data comes from your own cached proxy (see cricket-scores-worker.js). */
+/* >>> After deploying the Worker, put its URL on the next line, e.g. 'https://tsc-scores.yourname.workers.dev' */
+window.TSC_EXT_URL=window.TSC_EXT_URL||'';
+(function(){
+  const URL_=window.TSC_EXT_URL; const sec=document.getElementById('extscores'); if(!sec||!/^https:\/\//.test(URL_)) return;
+  const L=()=>document.documentElement.lang==='en'?'en':'bn', T=(bn,en)=>L()==='en'?en:bn;
+  const num=n=>L()==='en'?String(n):String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+  const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let data=null, all=false;
+  const tsc=()=>{ try{ return localStorage.getItem('tscTheme')==='dark'; }catch(e){ return false; } };
+  const scoreOf=(m,t)=>{ const k=String(t.n||'').toLowerCase(); return (m.score||[]).filter(s=>k&&String(s.i||'').toLowerCase().indexOf(k)===0); };
+  const rank=m=>m.live?0:(!m.ended?1:2);
+  function card(m){
+    const tag=m.live?`<span class="tsc-ex-lv">LIVE</span>`:'';
+    const rows=(m.teams||[]).slice(0,2).map(t=>{ const sc=scoreOf(m,t), ini=esc((t.s||t.n||'?').slice(0,3).toUpperCase());
+      const img=/^https:\/\//.test(t.img||'')?`<img src="${esc(t.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;tsc-ex-i&quot;>${ini}</span>'">`:`<span class="tsc-ex-i">${ini}</span>`;
+      const s=sc.length?sc.map((x,i)=>`<div>${num(x.r)}/${num(x.w)}${i===sc.length-1?`<small>(${num(x.o)} ${T('ওভার','ov')})</small>`:''}</div>`).join(''):`<small>${m.ended||m.live?'—':T('শুরু হয়নি','Not started')}</small>`;
+      return `<div class="tsc-ex-t">${img}<div class="tsc-ex-n">${esc(t.n||t.s)}</div><div class="tsc-ex-s">${s}</div></div>`; }).join('');
+    return `<div class="tsc-ex-m"><div class="tsc-ex-h">${tag}<span class="tsc-ex-tp">${esc(String(m.type||'').toUpperCase())}</span><span>${esc(m.name)}</span></div>${rows}<div class="tsc-ex-st${m.ended?' ok':''}">${esc(m.status)}</div></div>`;
+  }
+  function render(){
+    const list=((data&&data.matches)||[]).filter(m=>(m.teams||[]).length).sort((a,b)=>rank(a)-rank(b));
+    const link=document.getElementById('tscExLink');
+    if(!list.length){ sec.hidden=true; if(link) link.hidden=true; return; }
+    sec.hidden=false; if(link) link.hidden=false; sec.classList.toggle('tsc-dark',tsc());
+    const show=all?list:list.slice(0,8);
+    document.getElementById('tscExGrid').innerHTML=show.map(card).join('');
+    const mins=data.updated?Math.max(0,Math.round((Date.now()-data.updated)/60000)):null;
+    document.getElementById('tscExFt').innerHTML=(list.length>8&&!all?`<a href="#" data-tsc-ex-more style="font-weight:800">${T('আরও দেখুন','Show more')} (${num(list.length-8)})</a><br>`:'')
+      +T('শুধু স্কোর · প্রায় প্রতি ১৫ মিনিটে আপডেট','Scores only · refreshed about every 15 minutes')+(mins!=null?' · '+T(num(mins)+' মিনিট আগে',mins+' min ago'):'')+' · '+T('ডেটা:','Data:')+' <a href="https://cricketdata.org" target="_blank" rel="noopener">CricketData.org</a>';
+  }
+  async function load(){ try{ const r=await fetch(URL_,{cache:'no-store'}); if(!r.ok) throw 0; const d=await r.json(); if(d&&Array.isArray(d.matches)) data=d; }catch(e){} render(); }
+  sec.addEventListener('click',e=>{ if(e.target.closest('[data-tsc-ex-more]')){ e.preventDefault(); all=true; render(); } });
+  const lb=document.getElementById('langBtn'); if(lb) lb.addEventListener('click',()=>setTimeout(render,0));
+  load(); setInterval(()=>{ if(!document.hidden) load(); },300000);
 })();
 </script>
 </body>
